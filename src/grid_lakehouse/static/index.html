@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alberta Grid Lakehouse | Executive Analytics</title>
+  <style>
+    :root {
+      --bg: #0b1017;
+      --panel: #131b26;
+      --border: #223044;
+      --text: #e6edf5;
+      --muted: #8ea0b8;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --good: #10b981;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 32px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; margin-top: 6px; color: var(--accent); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 1.02rem; margin: 0 0 12px 0; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .pill-pass { color: var(--good); font-weight: 600; }
+    .pill-warn { color: var(--warn); font-weight: 600; }
+    canvas { width: 100%; height: 240px; display: block; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Alberta Power Grid Medallion Lakehouse</h1>
+      <div class="sub">Bronze/Silver/Gold DuckDB + Parquet | SCD Type 2 Asset Tracking | LightGBM Spike Forecast</div>
+    </div>
+    <div class="sub" id="statusBadge">Loading Gold tables...</div>
+  </header>
+
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <section class="card" style="margin-bottom: 20px;">
+    <h2>Holdout Pool Price vs. LightGBM p50 & p90 Quantile Band (CAD / MWh)</h2>
+    <canvas id="priceChart" width="1100" height="240"></canvas>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Gold BI Mart: Cold-Snap & Wind-Drought Price Attribution</h2>
+      <table id="attrTable">
+        <thead>
+          <tr><th>Temp Regime</th><th>Wind</th><th>Outage</th><th>Avg CAD</th><th>p95 CAD</th><th>Spike %</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Data Chaos & Quarantine Firewall Verification</h2>
+      <table id="chaosTable">
+        <thead>
+          <tr><th>Scenario</th><th>Mechanism</th><th>Gold Leak</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>SCD Type 2 Generator Fleet Dimension (dim_generator_asset_scd2)</h2>
+    <table id="scdTable">
+      <thead>
+        <tr><th>SK</th><th>Asset</th><th>Fuel</th><th>Rated MW</th><th>Status</th><th>Effective From (UTC)</th><th>Effective To (UTC)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <script>
+    async function boot() {
+      const [kpis, attr, qual, scd, preds] = await Promise.all([
+        fetch('/api/kpis').then(r => r.json()),
+        fetch('/api/cold-snap-attribution').then(r => r.json()),
+        fetch('/api/quality-summary').then(r => r.json()),
+        fetch('/api/scd2-history').then(r => r.json()),
+        fetch('/api/spike-predictions?limit=168').then(r => r.json())
+      ]);
+
+      const m = kpis.market_summary;
+      const ml = kpis.model_metrics;
+      document.getElementById('statusBadge').textContent = `${m.total_hours} Gold Hourly Grain Rows`;
+
+      const cards = [
+        ['Avg / Max Pool Price', `$${m.avg_pool_price_cad} / $${m.max_pool_price_cad}`],
+        ['Spike Hours (>=$200)', `${m.total_spike_hours} hrs`],
+        ['Spike ROC-AUC (1h Ahead)', ml.spike_roc_auc ? ml.spike_roc_auc.toFixed(3) : 'N/A'],
+        ['Forecast MAE vs 24h Naive', `$${ml.point_mae_cad} (-${ml.mae_improvement_pct}%)`],
+        ['Avg Renewable Share', `${m.avg_renewable_share_pct}%`],
+        ['SCD2 Asset Versions', `${kpis.scd2_asset_versions} rows`]
+      ];
+      document.getElementById('kpiGrid').innerHTML = cards.map(
+        ([label, val]) => `<div class="card"><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div></div>`
+      ).join('');
+
+      document.querySelector('#attrTable tbody').innerHTML = attr.slice(0, 10).map(r => `
+        <tr>
+          <td>${r.temp_band}</td>
+          <td>${r.wind_regime}</td>
+          <td>${r.has_thermal_outage ? '<span class="pill-warn">DERATED</span>' : 'Normal'}</td>
+          <td>$${r.avg_pool_price_cad}</td>
+          <td>$${r.p95_pool_price_cad}</td>
+          <td>${r.spike_probability_pct}%</td>
+        </tr>
+      `).join('');
+
+      document.querySelector('#chaosTable tbody').innerHTML = (qual.chaos_verification || []).map(c => `
+        <tr>
+          <td>${c.scenario_id}</td>
+          <td>${c.mechanism}</td>
+          <td>${c.gold_corrupted_rows}</td>
+          <td class="pill-pass">${c.detected ? 'CAUGHT' : 'FAIL'}</td>
+        </tr>
+      `).join('');
+
+      document.querySelector('#scdTable tbody').innerHTML = scd.map(s => `
+        <tr>
+          <td>${s.asset_sk}</td>
+          <td>${s.asset_id} (${s.asset_name})</td>
+          <td>${s.fuel_type}</td>
+          <td>${s.max_capacity_mw} MW</td>
+          <td>${s.status}</td>
+          <td>${String(s.effective_from_utc).slice(0, 16)}</td>
+          <td>${s.is_current ? 'CURRENT' : String(s.effective_to_utc).slice(0, 16)}</td>
+        </tr>
+      `).join('');
+
+      drawChart(preds);
+    }
+
+    function drawChart(rows) {
+      const canvas = document.getElementById('priceChart');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height, pad = 34;
+      ctx.clearRect(0, 0, w, h);
+      if (!rows.length) return;
+      const maxY = Math.max(250, ...rows.map(r => Math.max(r.actual_pool_price_cad, r.predicted_price_p90_cad)));
+      const xAt = i => pad + (i / (rows.length - 1)) * (w - pad * 2);
+      const yAt = v => h - pad - (v / maxY) * (h - pad * 2);
+
+      // p90 risk band fill
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.beginPath();
+      rows.forEach((r, i) => i === 0 ? ctx.moveTo(xAt(i), yAt(r.predicted_price_p90_cad)) : ctx.lineTo(xAt(i), yAt(r.predicted_price_p90_cad)));
+      for (let i = rows.length - 1; i >= 0; i--) ctx.lineTo(xAt(i), yAt(rows[i].predicted_price_p50_cad));
+      ctx.closePath();
+      ctx.fill();
+
+      // $200 spike threshold reference line
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pad, yAt(200));
+      ctx.lineTo(w - pad, yAt(200));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Actual price series
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      rows.forEach((r, i) => i === 0 ? ctx.moveTo(xAt(i), yAt(r.actual_pool_price_cad)) : ctx.lineTo(xAt(i), yAt(r.actual_pool_price_cad)));
+      ctx.stroke();
+
+      // Predicted p50 series
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      rows.forEach((r, i) => i === 0 ? ctx.moveTo(xAt(i), yAt(r.predicted_price_p50_cad)) : ctx.lineTo(xAt(i), yAt(r.predicted_price_p50_cad)));
+      ctx.stroke();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

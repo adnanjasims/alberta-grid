@@ -1,0 +1,46 @@
+{
+  "train_rows": 6552,
+  "holdout_rows": 2184,
+  "holdout_spike_hours": 243,
+  "spike_roc_auc": 0.996,
+  "spike_pr_auc": 0.975,
+  "point_mae_cad": 20.66,
+  "seasonal_naive_mae_cad": 76.81,
+  "mae_improvement_pct": 73.11,
+  "q90_pinball_loss": 5.617,
+  "q90_coverage_pct": 84.29,
+  "top_features": [
+    [
+      "ail_forecast_mw",
+      1035.0
+    ],
+    [
+      "lag_1h_price",
+      663.0
+    ],
+    [
+      "lag_1h_supply_cushion_mw",
+      609.0
+    ],
+    [
+      "lag_1h_load",
+      543.0
+    ],
+    [
+      "pincher_creek_wind_kmh",
+      518.0
+    ],
+    [
+      "lag_24h_price",
+      515.0
+    ],
+    [
+      "lag_1h_wind_mw",
+      468.0
+    ],
+    [
+      "rolling_24h_price_std",
+      454.0
+    ]
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "elapsed_seconds": 5.68,
+  "bronze": {
+    "batch_id": "batch_20261220T010010Z",
+    "weather_raw_rows": 26345,
+    "market_raw_rows": 8785,
+    "dispatch_raw_rows": 78840,
+    "generator_event_rows": 14,
+    "weather_source": "cached_seed"
+  },
+  "silver": {
+    "weather_clean_rows": 26280,
+    "market_clean_rows": 8760,
+    "dispatch_clean_rows": 78840,
+    "scd2_asset_versions": 14,
+    "duplicates_removed": 90,
+    "quarantined_rows": 0,
+    "null_rate_market_pct": 0.0
+  },
+  "gold": {
+    "fact_market_rows": 8760,
+    "fact_dispatch_rows": 78840,
+    "dim_date_hour_rows": 8760,
+    "dim_station_rows": 3,
+    "spike_hours_count": 750
+  },
+  "drift_checks": [
+    {
+      "feature_name": "alberta_internal_load_mw",
+      "ks_statistic": 0.6266,
+      "ks_p_value": 1.4346473158688185e-122,
+      "psi_score": 2.9766,
+      "mean_baseline": 10189.415,
+      "mean_recent": 11576.37,
+      "drift_flagged": true
+    },
+    {
+      "feature_name": "pool_price_cad_mwh",
+      "ks_statistic": 0.4907,
+      "ks_p_value": 4.038384895998715e-72,
+      "psi_score": 1.2727,
+      "mean_baseline": 119.078,
+      "mean_recent": 305.368,
+      "drift_flagged": true
+    },
+    {
+      "feature_name": "renewable_mw",
+      "ks_statistic": 0.2096,
+      "ks_p_value": 6.334965382420923e-13,
+      "psi_score": 0.4147,
+      "mean_baseline": 320.899,
+      "mean_recent": 389.815,
+      "drift_flagged": true
+    }
+  ],
+  "model_metrics": {
+    "train_rows": 6552,
+    "holdout_rows": 2184,
+    "holdout_spike_hours": 243,
+    "spike_roc_auc": 0.996,
+    "spike_pr_auc": 0.975,
+    "point_mae_cad": 20.66,
+    "seasonal_naive_mae_cad": 76.81,
+    "mae_improvement_pct": 73.11,
+    "q90_pinball_loss": 5.617,
+    "q90_coverage_pct": 84.29,
+    "top_features": [
+      [
+        "ail_forecast_mw",
+        1035.0
+      ],
+      [
+        "lag_1h_price",
+        663.0
+      ],
+      [
+        "lag_1h_supply_cushion_mw",
+        609.0
+      ],
+      [
+        "lag_1h_load",
+        543.0
+      ],
+      [
+        "pincher_creek_wind_kmh",
+        518.0
+      ],
+      [
+        "lag_24h_price",
+        515.0
+      ],
+      [
+        "lag_1h_wind_mw",
+        468.0
+      ],
+      [
+        "rolling_24h_price_std",
+        454.0
+      ]
+    ]
+  },
+  "chaos_results": [
+    {
+      "scenario_id": "1_SCHEMA_DRIFT",
+      "description": "Upstream renames required column pool_price_cad_mwh",
+      "detected": true,
+      "mechanism": "SchemaContractError circuit breaker",
+      "quarantined_rows": 0,
+      "gold_corrupted_rows": 0
+    },
+    {
+      "scenario_id": "2_AESO_PRICE_CAP_BREACH",
+      "description": "Negative (-$45) and >$999.99/MWh illegal pool prices injected",
+      "detected": true,
+      "mechanism": "Silver quarantine MARKET_AESO_PRICE_CAP_VIOLATION",
+      "quarantined_rows": 3,
+      "gold_corrupted_rows": 0
+    },
+    {
+      "scenario_id": "3_NULL_BURST_35PCT",
+      "description": "35% of load readings arrive as 'N/A' string bursts",
+      "detected": true,
+      "mechanism": "Null-burst SLA circuit breaker (>20%)",
+      "quarantined_rows": 0,
+      "gold_corrupted_rows": 0
+    },
+    {
+      "scenario_id": "4_DUPLICATE_KEY_STORM",
+      "description": "400 replayed duplicate market timestamps injected",
+      "detected": true,
+      "mechanism": "Idempotent ROW_NUMBER() window deduplication",
+      "quarantined_rows": 0,
+      "gold_corrupted_rows": 0
+    },
+    {
+      "scenario_id": "5_SCD2_OUTAGE_CAPACITY_BREACH",
+      "description": "Generator reports 810 MW while SCD2 derated capacity is 440 MW",
+      "detected": true,
+      "mechanism": "Point-in-time SCD2 capacity ceiling check",
+      "quarantined_rows": 1,
+      "gold_corrupted_rows": 0
+    },
+    {
+      "scenario_id": "6_ORPHAN_FOREIGN_KEY",
+      "description": "Unregistered generator ID GHOST_PLANT_99 appears in stream",
+      "detected": true,
+      "mechanism": "SCD2 dimension referential integrity quarantine",
+      "quarantined_rows": 2,
+      "gold_corrupted_rows": 0
+    },
+    {
+      "scenario_id": "7_MALFORMED_TIMESTAMPS",
+      "description": "Unparseable ISO-8601 timestamps injected into weather JSONL",
+      "detected": true,
+      "mechanism": "TRY_CAST timestamp quarantine guard",
+      "quarantined_rows": 2,
+      "gold_corrupted_rows": 0
+    },
+    {
+      "scenario_id": "8_SILENT_DISTRIBUTION_DRIFT",
+      "description": "Silent +22% load unit-scaling shift inside legal min/max bounds",
+      "detected": true,
+      "mechanism": "KS-test (D=0.74) + PSI (5.41)",
+      "quarantined_rows": 0,
+      "gold_corrupted_rows": 0
+    }
+  ]
+}

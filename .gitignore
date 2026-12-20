@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+artifacts/lakehouse/*.duckdb*
+artifacts/lakehouse/bronze/
+artifacts/lakehouse/silver/
+artifacts/lakehouse/gold/
+artifacts/chaos_tmp/
+artifacts/models/*.pkl
+data/raw/asset_dispatch_stream.ndjson
+data/raw/aeso_market_raw.csv
+.DS_Store

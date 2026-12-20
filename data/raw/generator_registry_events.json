@@ -1,0 +1,128 @@
+[
+  {
+    "asset_id": "SHE1",
+    "asset_name": "Shepard Energy Centre",
+    "fuel_type": "GAS_CC",
+    "region": "CALGARY",
+    "max_capacity_mw": 860.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "GEN3",
+    "asset_name": "Genesee Repowered CC",
+    "fuel_type": "GAS_CC",
+    "region": "CENTRAL",
+    "max_capacity_mw": 1360.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "KH3",
+    "asset_name": "Keephills Unit 3",
+    "fuel_type": "GAS_STEAM",
+    "region": "CENTRAL",
+    "max_capacity_mw": 463.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "JOF1",
+    "asset_name": "Joffre Cogeneration",
+    "fuel_type": "COGEN",
+    "region": "CENTRAL",
+    "max_capacity_mw": 480.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "CRR1",
+    "asset_name": "Castle Rock Ridge Wind",
+    "fuel_type": "WIND",
+    "region": "SOUTH_SW",
+    "max_capacity_mw": 140.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "BSR1",
+    "asset_name": "Blackspring Ridge Wind",
+    "fuel_type": "WIND",
+    "region": "SOUTH",
+    "max_capacity_mw": 300.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "WHT1",
+    "asset_name": "Whitla Wind Facility",
+    "fuel_type": "WIND",
+    "region": "SOUTH_SE",
+    "max_capacity_mw": 353.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "TRV1",
+    "asset_name": "Travers Solar Project",
+    "fuel_type": "SOLAR",
+    "region": "SOUTH",
+    "max_capacity_mw": 465.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "BOW1",
+    "asset_name": "Bow River Hydro Cascade",
+    "fuel_type": "HYDRO",
+    "region": "FOOTHILLS",
+    "max_capacity_mw": 320.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-01T00:00:00Z"
+  },
+  {
+    "asset_id": "SHE1",
+    "asset_name": "Shepard Energy Centre",
+    "fuel_type": "GAS_CC",
+    "region": "CALGARY",
+    "max_capacity_mw": 440.0,
+    "status": "DERATED_OUTAGE",
+    "event_time_utc": "2025-01-17T06:00:00Z"
+  },
+  {
+    "asset_id": "SHE1",
+    "asset_name": "Shepard Energy Centre",
+    "fuel_type": "GAS_CC",
+    "region": "CALGARY",
+    "max_capacity_mw": 860.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-01-21T18:00:00Z"
+  },
+  {
+    "asset_id": "GEN3",
+    "asset_name": "Genesee Repowered CC",
+    "fuel_type": "GAS_CC",
+    "region": "CENTRAL",
+    "max_capacity_mw": 820.0,
+    "status": "DERATED_OUTAGE",
+    "event_time_utc": "2025-02-15T12:00:00Z"
+  },
+  {
+    "asset_id": "GEN3",
+    "asset_name": "Genesee Repowered CC",
+    "fuel_type": "GAS_CC",
+    "region": "CENTRAL",
+    "max_capacity_mw": 1360.0,
+    "status": "ACTIVE",
+    "event_time_utc": "2025-02-19T04:00:00Z"
+  },
+  {
+    "asset_id": "CRR1",
+    "asset_name": "Castle Rock Ridge Wind",
+    "fuel_type": "WIND",
+    "region": "SOUTH_SW",
+    "max_capacity_mw": 245.0,
+    "status": "EXPANDED_ACTIVE",
+    "event_time_utc": "2025-04-10T00:00:00Z"
+  }
+]
