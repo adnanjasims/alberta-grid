@@ -48,6 +48,42 @@ def create_app(paths: LakehousePaths | None = None) -> FastAPI:
     def serve_dashboard() -> FileResponse:
         return FileResponse(static_dir / "index.html")
 
+    @app.get("/api/health")
+    def get_health() -> dict[str, Any]:
+        """Lightweight readiness check reporting DuckDB availability and core Gold table counts."""
+        if not lake_paths.duckdb_path.exists():
+            return {"status": "degraded", "database_ready": False, "gold_market_rows": 0}
+        try:
+            with duckdb.connect(str(lake_paths.duckdb_path), read_only=True) as con:
+                rows = int(con.execute("SELECT COUNT(*) FROM fact_hourly_grid_market").fetchone()[0])
+                scd_rows = int(con.execute("SELECT COUNT(*) FROM dim_generator_asset_scd2").fetchone()[0])
+            return {
+                "status": "ok",
+                "database_ready": True,
+                "gold_market_rows": rows,
+                "scd2_asset_versions": scd_rows,
+            }
+        except duckdb.CatalogException:
+            return {"status": "degraded", "database_ready": False, "gold_market_rows": 0}
+
+    @app.get("/api/daily-fuel-mix")
+    def get_daily_fuel_mix(
+        season: str | None = Query(default=None, description="WINTER_HEATING, SUMMER_COOLING, or SHOULDER"),
+    ) -> list[dict[str, Any]]:
+        allowed_seasons = {"WINTER_HEATING", "SUMMER_COOLING", "SHOULDER"}
+        if season is not None:
+            normalized = season.upper()
+            if normalized not in allowed_seasons:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Invalid season '{season}'. Expected one of {sorted(allowed_seasons)}",
+                )
+            return _query_dicts(
+                "SELECT * FROM mart_fuel_mix_daily WHERE season_regime = ? ORDER BY market_date_local",
+                [normalized],
+            )
+        return _query_dicts("SELECT * FROM mart_fuel_mix_daily ORDER BY market_date_local")
+
     @app.get("/api/kpis")
     def get_executive_kpis() -> dict[str, Any]:
         summary = _query_dicts(

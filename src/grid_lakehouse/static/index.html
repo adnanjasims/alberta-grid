@@ -213,6 +213,21 @@
       ctx.beginPath();
       rows.forEach((r, i) => i === 0 ? ctx.moveTo(xAt(i), yAt(r.predicted_price_p50_cad)) : ctx.lineTo(xAt(i), yAt(r.predicted_price_p50_cad)));
       ctx.stroke();
+
+      // Axis scale labels and compact legend
+      ctx.fillStyle = '#8ea0b8';
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(`$${Math.round(maxY)}`, 6, pad + 4);
+      ctx.fillText('$200 spike', 6, Math.max(pad + 16, yAt(200) - 4));
+      ctx.fillText('$0', 12, h - pad + 4);
+
+      const legendX = w - 340;
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(legendX, 10, 10, 3);
+      ctx.fillStyle = '#8ea0b8'; ctx.fillText('Actual', legendX + 14, 15);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(legendX + 66, 10, 10, 3);
+      ctx.fillStyle = '#8ea0b8'; ctx.fillText('p50 Forecast', legendX + 80, 15);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)'; ctx.fillRect(legendX + 164, 7, 10, 9);
+      ctx.fillStyle = '#8ea0b8'; ctx.fillText('p90 Band', legendX + 178, 15);
     }
 
     boot();
