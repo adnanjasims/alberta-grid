@@ -64,4 +64,19 @@ pytest -v
 
 #launch the FastAPI analytics API and executive dashboard at http://127.0.0.1:8000
 ./scripts/run.sh serve --port 8000
+
+#run standalone SQL showcase queries against the Gold Star Schema
+./scripts/query.sh
 ```
+
+## API Endpoints & CI
+
+- `GET /api/health` readiness check with DuckDB status and Gold row counts
+- `GET /api/kpis` executive market summary, quarantine count, SCD2 versions, and ML metrics
+- `GET /api/daily-fuel-mix?season=WINTER_HEATING` daily generation mix and wholesale cost mart
+- `GET /api/cold-snap-attribution` temperature, wind regime, and thermal outage price attribution
+- `GET /api/scd2-history` generator fleet SCD Type 2 version history
+- `GET /api/quality-summary` quarantine reject breakdown and 8-scenario chaos results
+- `GET /api/spike-predictions?limit=168` holdout actuals, `p50`/`p90` forecast bands, and spike probabilities
+
+Automated `pytest` checks run on every push and pull request to `main` via `.github/workflows/ci.yml`.
